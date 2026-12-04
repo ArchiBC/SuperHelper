@@ -86,7 +86,6 @@ internal sealed class Gh2Workspace : IDisposable
             RhinoApp.WriteLine("SuperHelper GH2 canvas wheel binding failed: " + exception.GetBaseException().Message);
         }
         _canvas.KeyDown += OnCanvasKeyDown;
-        _canvas.PopulateContextMenu += OnPopulateContextMenu;
         _canvas.DragEnter += OnExampleDrag;
         _canvas.DragOver += OnExampleDrag;
         _canvas.DragDrop += OnExampleDrop;
@@ -240,16 +239,6 @@ internal sealed class Gh2Workspace : IDisposable
         ShowSelectedHelp();
         e.Handled = true;
     }
-    private void OnPopulateContextMenu(object sender, PopulateContextMenuEventArgs e)
-    {
-        if (e.Menu == null) return;
-        var target = Pick(e.MouseEvent.Location) ?? _document?.Objects.SelectedObjects.LastOrDefault();
-        if (target == null) return;
-        var help = new ButtonMenuItem { Text = "SuperHelper Help" };
-        help.Click += (_, _) => { Show(); SetObject(target); };
-        e.Menu.Items.Add(new SeparatorMenuItem());
-        e.Menu.Items.Add(help);
-    }
     private void OnExampleDrag(object sender, DragEventArgs e)
     {
         if (Gh2Example.TryGetDragged(e.Data, out _) && e.AllowedEffects.HasFlag(DragEffects.Copy)) e.Effects = DragEffects.Copy;
@@ -321,7 +310,6 @@ internal sealed class Gh2Workspace : IDisposable
             _canvas.MouseDown -= OnCanvasMouseDown;
 
             _canvas.KeyDown -= OnCanvasKeyDown;
-            _canvas.PopulateContextMenu -= OnPopulateContextMenu;
             _canvas.DragEnter -= OnExampleDrag;
             _canvas.DragOver -= OnExampleDrag;
             _canvas.DragDrop -= OnExampleDrop;
